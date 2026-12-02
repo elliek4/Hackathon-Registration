@@ -43,19 +43,6 @@ def display_menu():
 
 user_choice = display_menu()
 
-# function to sort into alphabetical order
-def sort_alphabetical_order(original_list):
-    original_list = list(original_list)
-    sorted_list = []
-    alphabet = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
-    for letter in alphabet:
-        for name in range(len(original_list)):
-            if letter == original_list[name][0]:
-                sorted_list.append(original_list[name])
-        
-    
-    return sorted_list
-
 # function for option 1 to show user available workshops
 # uses for loop, workshops list, and enumerate to display numbered list of workshops
 def view_workshops(workshops):
@@ -87,7 +74,7 @@ def look_up_registration(registrations):
 # function for option 3 to see if user is found
 # if user is found, checks if they are checked in, if not, check them in
 # otherwise display that student wasn't found
-def check_in_student(registrations):
+def check_in_student(registrations, checked_in):
     print()
     found = False
     student_name = ((input("Enter the student's name: ")).lower()).strip()
@@ -108,12 +95,13 @@ def check_in_student(registrations):
             print(f"{student_name} was checked in.")
             checked_in.add(student_name)
     else:
-        print("Student is not found.")
+        print("Student not found.")
 
 # function for option 4
 # uses set difference to get list of students that are not checked in
 # displays how many students are registered, checked in, and not checked in
 # displays name of students not checked in in alphabetical order
+# displays how many students are registered for each workshop and how many are checked in using dictionary
 def view_attendance_report(checked_in, registrations):
     names_list = set(registrations)
     difference = names_list.difference(checked_in)
@@ -122,15 +110,47 @@ def view_attendance_report(checked_in, registrations):
     print()
     print(f"Registered students: {len(names_list)}")
     print(f"Checked in: {len(checked_in)}")
-    print(f"Still waiting for: {len(difference)}")
+
+    if len(difference) == 0:
+        print()
+        print("Everyone is checked in!")
+    else:
+        print(f"Still waiting for: {len(difference)}")
+        print()
+        
+        # call function to sort into alphabetical order
+        sorted_difference = sorted(difference)
+        
+        # print not checked in students in alphabetical order
+        for name in sorted_difference:
+            print(f"- {name}")
+    
     print()
+    print("=============== ATTENDANCE BY WORKSHOP ===============")
+    print()
+
+    dictionary_register = {}
+    dictionary_check_in = {}
+
+    for workshop in workshops:
+        student_count = 0
+        student_count2 = 0
+        dictionary_register[workshop] = 0
+        dictionary_check_in[workshop] = 0
+
+        for student, w in registrations.items():
+            if w == workshop:
+                student_count += 1
+                dictionary_register[workshop] = student_count
     
-    # call function to sort into alphabetical order
-    sorted_difference = sort_alphabetical_order(difference)
+        for student in checked_in:
+            if registrations[student] == workshop:
+                student_count2 += 1
+                dictionary_check_in[workshop] = student_count2
     
-    # print not checked in students in alphabetical order
-    for name in sorted_difference:
-        print(f"- {name}")
+    list_register = list(dictionary_register)
+    for workshop in list_register:
+        print(f"{workshop} - {dictionary_register[workshop]} registered, {dictionary_check_in[workshop]} checked in")
 
 # function for option 5
 # removes a student from check-in list using pop and displays it
@@ -163,7 +183,12 @@ def clear_check_ins(checked_in):
 def select_workshop(workshops):
     chosen_workshop = (input("Enter workshop number: ")).strip()
         
-    workshop_nums = ["1","2","3"]
+    workshop_nums = []
+    count = 0
+    for workshop in workshops:
+        count += 1
+        workshop_nums.append(str(count))
+
     while chosen_workshop not in workshop_nums:
         print("Invalid option!")
         print()
@@ -251,14 +276,13 @@ def view_workshop_check_ins(workshops, checked_in, registrations):
     print()
     if len(workshop_check_in) == 0:
         print(f"No students have checked in for {workshops[int(chosen_workshop) - 1]}.")
-        print()
     else:
         print(f"=============== {workshops[int(chosen_workshop) - 1]} Check-Ins ===============")
         print()
         print(f"Checked in: {len(workshop_check_in)}")
 
         # call function to sort list in alphabetical order
-        sorted_list = sort_alphabetical_order(workshop_check_in)
+        sorted_list = sorted(workshop_check_in)
         for student in sorted_list:
             print(f"- {student}")
 
@@ -271,7 +295,7 @@ while user_choice != "10":
     elif user_choice == "2":
         look_up_registration(registrations)
     elif user_choice == "3":
-        check_in_student(registrations)
+        check_in_student(registrations, checked_in)
     elif user_choice == "4":
         view_attendance_report(checked_in, registrations)
     elif user_choice == "5":
@@ -286,3 +310,28 @@ while user_choice != "10":
         view_workshop_check_ins(workshops, checked_in, registrations)
     
     user_choice = display_menu()
+
+print()
+print("Thank you for using the program!")
+print("Goodbye.")
+print()
+
+# 1. A tuple is a good choice for the workshop names because there 
+# are a set amount of workshops, the amount won't change. A list would be
+# a better choice if the amount of workshops was constantly changing because lists are dynamic.
+
+# 2. When a new student is registered, a new key and value are added to the dictionary.
+# When an existing student is moved to a different workshop, only the value
+# that is attached to the key which is the student is changed.
+
+# 3. Menu option 4 excluding the extra credit uses set difference in order to 
+# get how many students aren't checked in by subtracting the amount checked in from the amount registered.
+# Set intersection is used in option 9 to identify which students were checked in for a certain workshop.
+# Set intersection makes a new set of the values that are found in both sets.
+
+# 4. .pop() returns a random arbitrary value and removes that value from the sett. 
+# It's necessary to check that the set is empty because it'll remove a value, and 
+# if the set is empty, there won't be a value for it to remove and the program will crash.
+
+# 5. After using .clear() in option 6, the check-ins set is cleared. 
+# The registrations stay the same.
